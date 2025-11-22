@@ -1,0 +1,58 @@
+<h3 class="text-center">RCCGWorld Payment Gateway</h3>                    
+<div *ngIf="canShowPaymentButtons && !isProcessing && !paymentTransRef" class="text-center mb-3">
+    <div class="text-info font-weight-bold text-left">How would you like to pay?</div>
+
+    <button (click)="setType('card');" class ="col-sm-4 cursor-pointer bg-white btn-rounded p-0 m-2" title ="RAY WITH RCCG CARD">
+        <img src='./assets/images/payments/rccg_pay_card.png'>
+    </button>
+
+    <button (click)="setType('ussd');" class ="col-sm-4 cursor-pointer bg-white btn-rounded p-0 m-2" title ="RAY WITH RCCG USSD">
+        <img src='./assets/images/payments/rccg_pay_ussd.png'>
+    </button>
+</div>
+
+<div *ngIf="errorMsg" class="alert alert-danger text-black text-center p-2 m-2">{{ errorMsg }}</div>
+<div *ngIf="successMsg" class="alert alert-danger text-black text-center p-2 m-2">{{ successMsg }}</div>
+
+<app-loading *ngIf="isProcessing" [parentData]="loadingMsg"></app-loading>
+
+<div *ngIf="banks != null && banks.length > 0 " class="container bg-light-grey p-3">
+    
+    <div class="text-center font-weight-bold marquee">
+        <span>{{ ussdInstructions }}</span>
+    </div>
+
+    <div *ngIf="ussdResponse == null && !isLoadingUSSDRefCode" class="row m-0">
+        <div *ngFor="let bank of banks" class="col mt-2">
+            <img (click)="makeUSSDPayment(bank);" src="{{ bank.image_url }}" class="height-80 width-80 border-radius-50p cursor-pointer" alt="{{ bank.bankName }}" />
+        </div>
+    </div>
+
+    <app-loading *ngIf="isLoadingUSSDRefCode" [parentData]="ussdLoadingMsg"></app-loading>
+
+    <div #ussd_pay_response>
+        <div *ngIf="ussdResponse != null && ussdResponse.UssdString?.length > 0">
+            <div class="m-0 text-center text-success font-weight-bold font-size-24 mt-3 mb-2">
+                <i class="fa fa-phone text-dark" aria-hidden="true"></i>
+    
+                {{ ussdResponse.UssdString }}
+            </div>
+            
+            <div class="m-0 font-weight-bold text-center">
+                {{ ussdResponse.Message }}
+            </div>
+    
+            <div #waiting_for_ussd_pay_confirm class="m-0 mt-1 text-center text-danger font-weight-bold" >
+                Waiting for you to conclude your transaction
+            </div>
+    
+        </div>
+    </div>
+</div>
+
+<div *ngIf="canShowReloadButton" class=" text-center">
+    <button (click)="reloadPage();" class="btn btn-primary btn-sm">Reload This page</button>
+</div>
+
+
+<!-- <button (click)="makePayment()">Make Demo Payment</button> -->
